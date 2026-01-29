@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iury do Corte | Agendamento</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Design System */
+            --primary-color: #881701;
+            --primary-hover: #a52a12;
+            --bg-body: #050505;
+            --bg-card: #121212;
+            --bg-input: #1e1e1e;
+            --text-main: #f4f4f4;
+            --text-muted: #a0a0a0;
+            --success: #28a745;
+            --border-color: #333;
+            
+            --font-display: 'UnifrakturMaguntia', cursive;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            padding-bottom: 2rem;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(180deg, #000 0%, var(--bg-body) 100%);
+            border-bottom: 1px solid var(--primary-color);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5vw, 4rem); /* Responsivo */
+            color: var(--primary-color);
+            text-shadow: 0 4px 15px rgba(136, 23, 1, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 0.5rem;
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        /* --- Inputs --- */
+        .form-group { margin-bottom: 1.5rem; }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(136, 23, 1, 0.2);
+        }
+
+        /* --- Grid de Horários --- */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+            gap: 12px;
+            margin-top: 0.5rem;
+        }
+
+        .time-slot {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 12px 5px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 0.95rem;
+            user-select: none;
+        }
+
+        .time-slot:hover:not(.disabled) {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .time-slot.selected {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .time-slot.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background-color: #0f0f0f;
+            text-decoration: line-through;
+        }
+
+        /* --- Botões --- */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        .btn-outline:hover {
+            background-color: rgba(136, 23, 1, 0.1);
+        }
+
+        /* --- Rating System --- */
+        .rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-start;
+            gap: 5px;
+        }
+        .rating input { display: none; }
+        .rating label {
+            cursor: pointer;
+            font-size: 2rem;
+            color: #333;
+            transition: color 0.2s;
+            margin: 0;
+        }
+        .rating input:checked ~ label,
+        .rating label:hover,
+        .rating label:hover ~ label { color: var(--primary-color); }
+
+        /* --- Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        
+        .footer-copy {
+            text-align: center;
+            color: #444;
+            font-size: 0.8rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Iury do Corte</h1>
+        <div class="subtitle">Barbearia Premium</div>
+    </header>
+
+    <div class="container">
+        <section class="card" id="booking-section">
+            <h2><i class="fa-regular fa-calendar-check"></i> Agendar Horário</h2>
+            
+            <div class="form-group">
+                <label for="clientName">Seu Nome Completo</label>
+                <input type="text" id="clientName" placeholder="Ex: João da Silva">
+            </div>
+
+            <div class="form-group">
+                <label for="bookingDate">Selecione a Data</label>
+                <input type="date" id="bookingDate">
+            </div>
+
+            <div class="form-group">
+                <label>Horários Disponíveis (10h às 18h)</label>
+                <div class="slots-grid" id="slotsContainer">
+                    <p style="color: var(--text-muted); grid-column: 1/-1; font-style: italic;">
+                        Selecione uma data acima para carregar os horários.
+                    </p>
+                </div>
+            </div>
+
+            <button class="btn" onclick="scheduleAppointment()">
+                <i class="fa-brands fa-whatsapp"></i> Agendar no WhatsApp
+            </button>
+        </section>
+
+        <section class="card" id="survey-section">
+            <h2><i class="fa-solid fa-star"></i> Avalie o Iury</h2>
+            
+            <div class="form-group">
+                <label>Quantas estrelas merece o último corte?</label>
+                <div class="rating">
+                    <input type="radio" name="star" id="star5" value="5"><label for="star5">★</label>
+                    <input type="radio" name="star" id="star4" value="4"><label for="star4">★</label>
+                    <input type="radio" name="star" id="star3" value="3"><label for="star3">★</label>
+                    <input type="radio" name="star" id="star2" value="2"><label for="star2">★</label>
+                    <input type="radio" name="star" id="star1" value="1"><label for="star1">★</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <textarea id="feedbackText" rows="3" placeholder="Deixe um elogio ou sugestão..."></textarea>
+            </div>
+
+            <button class="btn btn-outline" onclick="sendSurvey()">
+                <i class="fa-regular fa-paper-plane"></i> Enviar Feedback
+            </button>
+        </section>
+    </div>
+
+    <div class="footer-copy">
+        &copy; 2026 Sistema Barbearia. Todos os direitos reservados.
+    </div>
+
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <i class="fa-solid fa-check-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;"></i>
+            <h3 style="color: #fff; margin-bottom: 0.5rem;">Quase lá!</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Vamos abrir seu WhatsApp para finalizar a confirmação com o Iury.</p>
+            <button class="btn btn-outline" onclick="closeModal()">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURAÇÕES DO SISTEMA
+         * Alterar apenas estas constantes para modificar o comportamento básico.
+         */
+        const CONFIG = {
+            PHONE: "5563984822127", // Número do WhatsApp (com DDI e DDD)
+            OPEN_HOUR: 10,          // Abre as 10:00
+            CLOSE_HOUR: 18,         // Fecha as 18:00
+            SLOT_DURATION: 30,      // Duração em minutos
+            DAYS_OFF: [0]           // 0 = Domingo (Dias fechados)
+        };
+
+        // Estado da Aplicação
+        let selectedSlot = null;
+        const els = {
+            slotsContainer: document.getElementById('slotsContainer'),
+            dateInput: document.getElementById('bookingDate'),
+            nameInput: document.getElementById('clientName'),
+            modal: document.getElementById('confirmationModal')
+        };
+
+        // Inicialização
+        (function init() {
+            const today = new Date().toISOString().split('T')[0];
+            els.dateInput.min = today; // Impede datas passadas no input
+            els.dateInput.addEventListener('change', generateSlots);
+            
+            // Fecha modal ao clicar fora
+            window.onclick = (e) => { if(e.target == els.modal) closeModal(); };
+        })();
+
+        /**
+         * Lógica Principal de Geração de Horários
+         */
+        function generateSlots() {
+            els.slotsContainer.innerHTML = '';
+            selectedSlot = null;
+            
+            const dateVal = els.dateInput.value;
+            if (!dateVal) return;
+
+            const selectedDate = new Date(`${dateVal}T00:00:00`);
+            const dayOfWeek = selectedDate.getDay();
+
+            // Verificação de dia de folga (Domingo)
+            if (CONFIG.DAYS_OFF.includes(dayOfWeek)) {
+                els.slotsContainer.innerHTML = '<div style="color: #d9534f; grid-column: 1/-1;">Não abrimos aos domingos. Selecione outra data.</div>';
+                return;
+            }
+
+            // Configurar horários de início e fim
+            let currentTime = new Date(selectedDate);
+            currentTime.setHours(CONFIG.OPEN_HOUR, 0, 0);
+
+            const endTime = new Date(selectedDate);
+            endTime.setHours(CONFIG.CLOSE_HOUR, 0, 0);
+
+            // Dados de hoje para validação de horário passado
+            const now = new Date();
+            const isToday = selectedDate.toDateString() === now.toDateString();
+
+            // Recuperar agendamentos locais (Simulação de Banco de Dados)
+            const bookedSlots = JSON.parse(localStorage.getItem(`booked_${dateVal}`)) || [];
+
+            let hasSlots = false;
+
+            // Loop para criar os slots
+            while (currentTime < endTime) {
+                // Verificar se o agendamento cabe antes de fechar
+                // Ex: Se o corte é 30min, e fechar as 18h, o slot 17:00 termina as 18:00 (OK).
+                // O slot 17:30 terminaria as 18:00 (NOK).
+                const slotEnd = new Date(currentTime.getTime() + CONFIG.SLOT_DURATION * 60000);
+                if (slotEnd > endTime) break;
+
+                const timeString = formatTime(currentTime);
+
+                // Criar elemento visual
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'time-slot';
+                slotDiv.innerText = timeString;
+
+                // Lógica de Bloqueio
+                let isDisabled = false;
+
+                // 1. Já agendado
+                if (bookedSlots.includes(timeString)) {
+                    isDisabled = true;
+                    slotDiv.title = "Horário já reservado";
+                }
+                
+                // 2. Horário já passou (apenas se for hoje)
+                if (isToday && currentTime < now) {
+                    isDisabled = true;
+                    slotDiv.title = "Horário indisponível";
+                    slotDiv.style.opacity = "0.2";
+                }
+
+                if (isDisabled) {
+                    slotDiv.classList.add('disabled');
+                } else {
+                    slotDiv.onclick = () => selectSlot(slotDiv, timeString);
+                    hasSlots = true;
+                }
+
+                els.slotsContainer.appendChild(slotDiv);
+
+                // Incrementar tempo
+                currentTime.setMinutes(currentTime.getMinutes() + CONFIG.SLOT_DURATION);
+            }
+
+            if (!hasSlots && isToday && currentTime < now) {
+                 els.slotsContainer.innerHTML = '<div style="color: #d9534f; grid-column: 1/-1;">Sem horários disponíveis para hoje.</div>';
+            }
+        }
+
+        function selectSlot(element, time) {
+            document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedSlot = time;
+        }
+
+        function scheduleAppointment() {
+            const name = els.nameInput.value.trim();
+            const date = els.dateInput.value;
+
+            if (!name) return alert('Por favor, digite seu nome.');
+            if (!date) return alert('Selecione uma data.');
+            if (!selectedSlot) return alert('Selecione um horário disponível.');
+
+            // Formatar data visualmente
+            const dateFormatted = new Date(date + 'T00:00:00').toLocaleDateString('pt-BR');
+
+            // Salvar localmente (Evita duplo agendamento no próprio celular)
+            const bookedKey = `booked_${date}`;
+            const existing = JSON.parse(localStorage.getItem(bookedKey)) || [];
+            existing.push(selectedSlot);
+            localStorage.setItem(bookedKey, JSON.stringify(existing));
+
+            // Construir link do WhatsApp
+            const msg = `✂️ *Novo Agendamento - Iury do Corte*%0A%0A👤 *Cliente:* ${name}%0A📅 *Data:* ${dateFormatted}%0A⏰ *Horário:* ${selectedSlot}%0A%0A_Aguardo a confirmação!_`;
+            
+            const waLink = `https://wa.me/${CONFIG.PHONE}?text=${msg}`;
+
+            // UI Feedback
+            openModal();
+            setTimeout(() => {
+                window.open(waLink, '_blank');
+                generateSlots(); // Atualiza a UI para mostrar como ocupado
+                els.nameInput.value = ''; // Limpa nome
+            }, 2000);
+        }
+
+        function sendSurvey() {
+            const feedback = document.getElementById('feedbackText').value;
+            const ratingEl = document.querySelector('input[name="star"]:checked');
+            
+            if (!ratingEl) return alert('Por favor, selecione as estrelas.');
+
+            const stars = ratingEl.value;
+            const starIcon = '⭐'.repeat(stars);
+            
+            const msg = `📝 *Pesquisa de Satisfação*%0A%0AAvaliação: ${starIcon} (${stars}/5)%0AComentário: ${feedback || 'Nenhum'}`;
+            window.open(`https://wa.me/${CONFIG.PHONE}?text=${msg}`, '_blank');
+        }
+
+        // Utilitários
+        function formatTime(date) {
+            return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+        function openModal() { els.modal.style.display = 'flex'; }
+        function closeModal() { els.modal.style.display = 'none'; }
+
+    </script>
+</body>
+</html>
